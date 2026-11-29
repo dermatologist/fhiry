@@ -246,10 +246,12 @@ class BaseFhiry:
                 new_columns[col + ".codes"] = codes_as_comma_separated
                 if self._delete_col_raw_coding:
                     cols_to_drop.append(col)
-            # Scalar display strings (e.g. Reference.display) are kept as they are
+            # Scalar display strings (e.g. Reference.display) are kept as they are,
+            # also in columns where other rows hold lists
             if "display" in col and self._df[col].apply(lambda x: isinstance(x, list)).any():
-                codes_as_comma_separated = _codes_comma_series(col)
-                new_columns[col + ".display"] = codes_as_comma_separated
+                new_columns[col + ".display"] = self._df[col].apply(
+                    lambda x: x if isinstance(x, str) else ", ".join(self.process_list(x))
+                )
                 cols_to_drop.append(col)
 
         # Single concat operation for all new columns
